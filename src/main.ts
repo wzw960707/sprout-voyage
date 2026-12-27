@@ -49,6 +49,7 @@ function hint(){
 }
 function draw(){
   board.reduced=save.settings.reduce
+  soundtrack.setScene(Math.floor((save.run.level.id-1)/6),save.run.moves<=5)
   hud.draw()
   hint()
 }
@@ -137,6 +138,8 @@ async function perform(action:Action){
       if(frame.type==='clear'&&frame.depth>1)
         hud.praise(frame.depth)
       await board.animate(frame)
+      if(frame.type==='gust')soundtrack.play('gust')
+      if(frame.type==='portal')soundtrack.play('portal')
     }
     soundtrack.play(res.run.status==='won'?'win':res.run.status==='lost'?'lost':tool?'tool':'tap')
   }finally{

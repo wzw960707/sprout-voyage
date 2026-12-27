@@ -28,6 +28,60 @@ function drop(r:Run,d:Direction) {
   }
   return sent
 }
+const directionStep=(i:number,d:Direction)=>{
+  const x=i%N,y=row(i)
+  if(d==='left')return x?i-1:undefined
+  if(d==='right')return x<N-1?i+1:undefined
+  if(d==='up')return y?i-N:undefined
+  return y<N-1?i+N:undefined
+}
+const terrainObstacle=(s:string)=>'iIbBcC'.includes(s)
+function groundDamage(r:Run,i:number,result:Result){
+  const old=r.ground[i]
+  if(!terrainObstacle(old))return false
+  r.ground[i]=cracks[old]
+  if(old==='i'||old==='I'){reduce(r,'ice');result.ice++}
+  if(old==='b'){reduce(r,'bud');result.flowers++}
+  // A thick雷云 becomes a normal cloud on its first hit. Only the final
+  // normal-cloud hit completes the objective, matching the authored goal.
+  if(old==='c'){reduce(r,'cloud');result.clouds++}
+  return true
+}
+type Gust={source:number,path:number[],target?:number,pushed?:[number,number]}
+function gustFromChime(r:Run,source:number,d:Direction):Gust{
+  const path:number[]=[]
+  let at=directionStep(source,d)
+  while(at!==undefined){
+    if(r.ground[at]==='#')break
+    path.push(at)
+    if(terrainObstacle(r.ground[at]))return {source,path,target:at}
+    at=directionStep(at,d)
+  }
+  // If the wave reaches no obstacle, it gives one mail a small, readable nudge.
+  for(const i of path){
+    const t=r.board[i]
+    if(t?.color!==MAIL)continue
+    const next=directionStep(i,d)
+    if(next!==undefined&&r.ground[next]!=='#'&&!r.board[next]){
+      r.board[next]=t;r.board[i]=null
+      return {source,path,pushed:[i,next]}
+    }
+    break
+  }
+  return {source,path}
+}
+function portalTravel(r:Run,d:Direction,before:number[]){
+  const moved:number[]=[]
+  for(const [[entry,exit],previous] of r.level.portals.map((pair,i)=>[pair,before[i]] as const)){
+    const t=r.board[entry]
+    if(!t||t.id===previous||r.ground[entry]==='#'||r.ground[exit]==='#')continue
+    // A portal is one-way for a refill. Swapping the displaced tile preserves
+    // the board's stable IDs while making the exit a genuine alternate route.
+    ;[r.board[entry],r.board[exit]]=[r.board[exit],t]
+    moved.push(entry,exit)
+  }
+  return moved
+}
 function area(i:number,radius=1){
   return rows.slice(Math.max(0,row(i)-radius),row(i)+radius+1)
     .flatMap(line=>line.slice(Math.max(0,i%N-radius),i%N+radius+1))
@@ -36,7 +90,7 @@ const cracks:Record<string,string>={I:'i',i:'.',b:'.',C:'c',c:'.'}
 export function play(prev:Run,action:Action,rank=1,animate=true):Result|null {
   if(prev.status!=='playing')return null
   const r:Run={...prev,board:prev.board.slice(),ground:prev.ground.slice(),left:prev.left.slice()}
-  const result:Result={run:r,frames:[],collected:Array(6).fill(0),powers:0,chain:0,sent:0,ice:0,flowers:0,clouds:0,remixed:false}
+  const result:Result={run:r,frames:[],collected:Array(6).fill(0),powers:0,chain:0,sent:0,ice:0,flowers:0,clouds:0,gusts:0,portals:0,remixed:false}
   if(action.type!=='swap')result.tool=action.type
   let d=natural(r)
   const b=r.board
@@ -137,21 +191,30 @@ export function play(prev:Run,action:Action,rank=1,animate=true):Result|null {
       boss=Math.min(remaining(r,'boss'),colors[weakness(r)]+blasts)
       if(boss){reduce(r,'boss',boss);r.phase++}
     }
-    for(const i of damage){
-      const old=r.ground[i]
-      r.ground[i]=cracks[old]
-      if(old==='i'||old==='I'){reduce(r,'ice');result.ice++}
-      if(old==='b'){reduce(r,'bud');result.flowers++}
-      if(old==='c'){reduce(r,'cloud');result.clouds++}
-    }
+    for(const i of damage)groundDamage(r,i,result)
     result.powers+=blasts;reduce(r,'power',blasts)
     const points=(hit.length*10+damage.size*15+boss*10+blasts*50+born.size*25)*Math.min(8,depth)
     r.score+=points
     r.energy=Math.min(capacity,r.energy+hit.length+Math.max(0,rank-1)+blasts*2)
     frame('clear',{hit,made:[...born.keys()],damage:[...damage],points,boss})
+    const gusts:Gust[]=[]
+    for(const source of [...new Set(hit.filter(i=>r.level.chimes.includes(i)))]){
+      const gust=gustFromChime(r,source,d)
+      gusts.push(gust);result.gusts++
+      if(gust.target!==undefined)groundDamage(r,gust.target,result)
+    }
+    for(const gust of gusts){
+      frame('gust',{source:gust.source,path:gust.path,damage:gust.target===undefined?[]:[gust.target]})
+    }
+    const portalEntrances=r.level.portals.map(([entry])=>r.board[entry]?.id??0)
     const sent=drop(r,d)
     result.sent+=sent.length;r.score+=sent.length*150
     frame('fall',{sent})
+    const portals=portalTravel(r,d,portalEntrances)
+    if(portals.length){
+      result.portals+=portals.length/2
+      frame('portal',{portals})
+    }
   }
   r.bestChain=Math.max(result.chain,r.bestChain)
   if(r.left.every(n=>!n)){

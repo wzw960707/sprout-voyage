@@ -27,13 +27,19 @@ function validRun(r:Run,max:number){
   r.level=level
   const ids=new Set<number>()
   let mail=0
+  // Saves written before the mechanism rollout have no static markers. They
+  // remain readable and are upgraded on the next restart. New snapshots keep
+  // every authored wind chime and burrow marker in its fixed cell.
+  const legacyMechanics=level.chimes.length+level.portals.length>0&&!r.ground.some(g=>'wpq'.includes(g))
   for(let i=0;i<64;i++){
     const g=r.ground[i],t=r.board[i]
     if(level.terrain[i]==='#'){
       if(g!=='#'||t!==null)return false
       continue
     }
-    if(!['.','i','I','b','c','C'].includes(g)||!t||!natural(t.id)||!t.id||t.id>r.serial||ids.has(t.id)||
+    if(!legacyMechanics&&'wpq'.includes(level.terrain[i])&&g!==level.terrain[i])return false
+    if('wpq'.includes(g)&&g!==level.terrain[i])return false
+    if(!['.','i','I','b','c','C','w','p','q'].includes(g)||!t||!natural(t.id)||!t.id||t.id>r.serial||ids.has(t.id)||
       !natural(t.color)||(t.color>=level.colors&&t.color!==MAIL)||
       (t.power!==undefined&&!['row','col','bomb','prism'].includes(t.power)))return false
     if(t.color===MAIL){

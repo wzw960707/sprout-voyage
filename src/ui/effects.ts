@@ -36,6 +36,11 @@ export class Effects {
     for(const i of w.made)this.burst(i,1,12)
     for(const i of w.damage)this.burst(i,w.type==='storm'?2:5,5)
   }
+  gust(w:Wave){
+    if(w.source!==undefined)this.burst(w.source,6,15)
+    for(const [n,i] of (w.path||[]).entries())this.burst(i,6,n===0?5:2)
+    this.fly(w)
+  }
   private trail(i:number,color:number,wind:Wave['wind']){
     const {x,y}=center(i),tx=wind==='left'?-1:wind==='right'?N+1:x,ty=wind==='up'?-1:wind==='down'?N+1:y
     for(let j=0;j<12&&this.particles.length<190;j++){

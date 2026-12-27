@@ -14,7 +14,7 @@ const fly=(node:Element,frames:Keyframe[],duration:number,easing='ease-in-out')=
   return animation.finished.catch(()=>{})
 }
 const powers={row:'横向冲刺',col:'纵向冲刺',bomb:'爆破',prism:'虹球'}
-const groundLabels:Record<string,string>={i:'冰晶',I:'双层冰',b:'花苞',c:'云怪',C:'雷云'}
+const groundLabels:Record<string,string>={i:'冰晶',I:'双层冰',b:'花苞',c:'云怪',C:'雷云',w:'风铃格',p:'树洞入口',q:'树洞出口'}
 export type HintChoice={pair:[number,number],target:number,special:number,score:number}
 /**
  * Ranks only currently legal, visible swaps. Target progress is deliberately
@@ -143,7 +143,7 @@ export class Playfield{
       if(s!==this.ground[i]){
         const soil=this.overlay[i]
         soil.className='soil '+s
-        soil.innerHTML=s==='b'?art('bud'):'cC'.includes(s)?art('cloud'):''
+        soil.innerHTML=s==='b'?art('bud'):'cC'.includes(s)?art('cloud'):s==='w'?art('chime','风铃格'):['p','q'].includes(s)?art('burrow',s==='p'?'树洞入口':'树洞出口'):''
         f.className='cell '+(s==='#'?'hole':(i+Math.floor(i/N))%2?'odd':'')
       }
       const label=t?(t.power==='prism'?powers.prism:(t.color===MAIL?'飞信':pets[t.color])+(t.power?powers[t.power]:''))+(groundLabels[s]||''):'空洞'
@@ -209,6 +209,25 @@ export class Playfield{
       await Promise.all(jobs)
       this.paint(w.board,w.ground)
       w.made.forEach(i=>{void fly(this.tiles.get(w.board[i]!.id)!.firstElementChild!,[{translate:'0 12%',scale:'.75',opacity:.5},{translate:'0 -8%',scale:'1.2',opacity:1},{translate:'0 0',scale:'1'}],285,'cubic-bezier(.18,1.35,.4,1)')})
+    }else if(w.type==='gust'){
+      this.fx.gust(w)
+      this.paint(w.board,w.ground)
+      if(!this.reduced)await wait(230)
+    }else if(w.type==='portal'){
+      const pairs=w.portals||[]
+      this.paint(w.board,w.ground)
+      if(!this.reduced){
+        const jobs:Promise<unknown>[]=[]
+        for(let i=0;i<pairs.length;i+=2){
+          const from=pairs[i],to=pairs[i+1],t=w.board[to]
+          if(!t)continue
+          const node=this.tiles.get(t.id)?.firstElementChild
+          if(!node)continue
+          const dx=(from%N-to%N)*100,dy=(Math.floor(from/N)-Math.floor(to/N))*100
+          jobs.push(fly(node,[{translate:dx+'% '+dy+'%',scale:'.72',opacity:.4},{translate:'0 0',scale:'1.08',opacity:1}],330,'cubic-bezier(.18,1.25,.35,1)'))
+        }
+        await Promise.all(jobs)
+      }
     }else if(w.type==='storm'){
       this.paint(w.board,w.ground)
       await wait(150)

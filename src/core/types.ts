@@ -11,7 +11,11 @@ export type Goal = number | 'ice' | 'bud' | 'cloud' | 'mail' | 'boss' | 'song' |
 export type Target = { key: Goal, count:number }
 export type Level = {
   id:number, name:string, steps:number, colors:number, wind:Direction[], terrain:string,
-  letters:number[], goals:Target[], song:number[], weak:number[], storm:number, tip:string
+  letters:number[], goals:Target[], song:number[], weak:number[], storm:number, tip:string,
+  /** Static wind chime cells. A match on one launches a gust along the active wind. */
+  chimes:number[],
+  /** One-way twin burrow pairs. The first cell is the entrance, the second the exit. */
+  portals:[number,number][]
 }
 export type Run = {
   level:Level, seed:number, serial:number, board:Board, ground:string[], left:number[],
@@ -20,13 +24,14 @@ export type Run = {
 }
 export type Action = {type:'swap', a:number, b:number, wind?:Direction} | {type:'hammer'|'wand',at:number} | {type:'shuffle'}
 export type Wave = {
-  type:'swap'|'clear'|'fall'|'mix'|'storm',
+  type:'swap'|'clear'|'fall'|'mix'|'storm'|'gust'|'portal',
   board:Board, ground:string[], hit:number[], damage:number[], made:number[],
-  sent:number[], depth:number, points:number, boss:number, wind:Direction
+  sent:number[], depth:number, points:number, boss:number, wind:Direction,
+  path?:number[], source?:number, portals?:number[]
 }
 export type Result = {
   run:Run, tool?:Tool, frames:Wave[], collected:number[], powers:number, chain:number, sent:number,
-  ice:number, flowers:number, clouds:number, remixed:boolean
+  ice:number, flowers:number, clouds:number, gusts:number, portals:number, remixed:boolean
 }
 export const capacity = 30
 export const names = {ice:'融化冰晶',bud:'唤醒花苞',cloud:'驱散乌云',mail:'送出飞信',boss:'击退云王',song:'花之旋律',power:'释放特技'}

@@ -99,13 +99,14 @@ export class HUD{
   }
   message(text='',duration=0){
     clearTimeout(this.timer)
-    const info=byId('info'), r=this.save.run,weak=weakness(r),song=note(r)
+    const info=byId('info'), r=this.save.run,weak=weakness(r),song=note(r),d=this.wind||natural(r)
     info.classList.toggle('hot',!!text||!!this.tool||!!this.wind)
     if(text)info.textContent=text
     else if(this.tool)info.textContent=toolInfo[this.tool]+' · 再点取消'
     else if(this.wind)info.textContent='下一手'+windName[this.wind]+'补位 · 点风车可更改'
     else if(remaining(r,'boss'))info.innerHTML=art('boss')+'云王弱点 '+art('pet'+weak)+pets[weak]+(r.level.storm?' · '+(r.level.storm-r.turns%r.level.storm)+' 步后落冰':' · 命中后变换')
     else if(remaining(r,'song'))info.innerHTML=art('song')+'花谱顺序 '+r.level.song.slice(r.level.song.length-remaining(r,'song')).slice(0,6).map(k=>art('pet'+k,pets[k])).join('')+(remaining(r,'song')>6?'…':'')
+    else if(r.level.chimes.length||r.level.portals.length)info.innerHTML=(r.level.chimes.length?art('chime','风铃格')+'风铃波瞄准 '+windName[d]:'')+(r.level.portals.length?' · '+art('burrow','树洞')+'入口换轨':'')
     else if(r.energy===capacity&&r.turns>0&&this.save.settings.help)info.innerHTML=art('wind')+'风能已满，轻点风车改变下一手风向'
     else if(!this.save.settings.help||r.turns>=3)info.textContent=r.level.name+' · '+windName[natural(r)]+'补位'+(r.level.wind.length>1?' · 下次'+windName[r.level.wind[(r.turns+1)%r.level.wind.length]]:'')
     else info.innerHTML=icon('idea')+'<span>'+r.level.tip+'</span>'

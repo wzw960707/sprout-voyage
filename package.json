@@ -10,7 +10,8 @@
     "test": "tsx --test tests/*.test.ts",
     "balance": "tsx scripts/balance.ts",
     "e2e": "node tests/play.mjs",
-    "art": "node scripts/art/creatures.mjs && node scripts/art/items.mjs && node scripts/art/forest.mjs",
+    "e2e:mechanics": "node tests/mechanics-browser.mjs",
+    "art": "node scripts/art/creatures.mjs && node scripts/art/items.mjs && node scripts/art/mechanics.mjs && node scripts/art/forest.mjs",
     "audit": "node --import tsx tests/browser.mjs",
     "balance:visible": "tsx scripts/visible-balance.ts",
     "audit:layout": "node tests/layout.mjs"
