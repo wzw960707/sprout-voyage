@@ -16,7 +16,7 @@ export const periodNames:Record<Period,string>={day:'每日',week:'每周',month
 const descriptions:Record<keyof Settings,string>={music:'背景音乐',sound:'游戏音效',help:'操作提示',reduce:'减弱动效'}
 const coin=(n:number)=>art('coin')+n
 const action=(id:string,txt:string,disabled=false,kind='')=>btn(id,txt,'cta '+kind,'',disabled)
-const stars=(n:number)=>'<span class="stars">'+[1,2,3].map(k=>art('star','','star'+(k>n?' vacant':''))).join('')+'</span>'
+const stars=(n:number)=>'<span class="stars" data-stars="'+n+'" aria-label="'+n+' 星">'+[1,2,3].map(k=>art('star','','star'+(k>n?' vacant':''))).join('')+'</span>'
 const medal=(save:Save)=>'<div class="balance">'+coin(save.coins)+'</div>'
 const pair=(left:string,right:string)=>'<div class="pair">'+left+right+'</div>'
 function map(p:Save,state:Tabs){

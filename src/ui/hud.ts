@@ -7,7 +7,7 @@ export const direction=(d:Direction)=>'<i class="wind-dir dir '+d+'ward">'+icon(
 export function target(key:Goal,n:number,r:Run){
   const label=typeof key==='number'?pets[key]:names[key]
   const pet=key==='boss'?weakness(r):key==='song'?note(r):undefined
-  return '<div class="goal '+(n?'':'done')+'" aria-label="'+label+'剩余'+n+'" title="'+label+'">'+
+  return '<div class="goal goal-'+key+' '+(n?'':'done')+'" aria-label="'+label+'剩余'+n+'" title="'+label+'">'+
     art(typeof key==='number'?'pet'+key:key,label)+
     (pet!==undefined&&n?'<small>'+art('pet'+pet,pets[pet])+'</small>':'')+
     '<b>'+(n||icon('ok'))+'</b></div>'
@@ -20,6 +20,7 @@ export class HUD{
   wind?:Direction
   private timer=0
   private initialized=false
+  private feedbackTimer=0
   constructor(private save:Save){
     byId('pollen').innerHTML=Array.from({length:33},(_,i)=>'<i style="left:'+((i*57.39)%99)+'%;top:'+((i*27.47)%100)+'%;animation-duration:'+(6+i%8)+'s;animation-delay:-'+(i%12+1)+'s"></i>').join('')
   }
@@ -44,6 +45,8 @@ export class HUD{
     const s=this.save,r=s.run,d=this.wind||natural(r)
     byId('game').dataset.skin=s.skin
     byId('game').dataset.chapter=String(Math.floor((r.level.id-1)/6)+1)
+    const feedback=r.status==='won'?'victory':r.moves<=5?'low-steps':r.bestChain>=3?'combo':'calm'
+    byId('game').dataset.feedback=feedback
     document.documentElement.classList.toggle('reduce',s.settings.reduce)
     const hat=s.skin==='meadow'?'':art(s.skin==='dusk'?'bud':'star')
     const hatNode=document.querySelector('.hat')!
@@ -59,6 +62,21 @@ export class HUD{
     byId('steps').textContent=String(r.moves)
     byId('steps').classList.toggle('low',r.moves<=5)
     byId('score').textContent=String(r.score)
+    const scoreTarget=Math.max(300,Math.round(r.level.steps*65))
+    const thresholds=[.34,.67,1].map(p=>Math.round(scoreTarget*p))
+    const scoreProgress=Math.min(1,r.score/scoreTarget)
+    const starsReached=thresholds.filter(n=>r.score>=n).length
+    const starFill=byId('star-progress-fill') as HTMLElement
+    starFill.style.width=(scoreProgress*100).toFixed(1)+'%'
+    this.setText(byId('star-progress-label'),starsReached+' / 3')
+    const progress=byId('star-progress')
+    progress.setAttribute('aria-label','三星分数进度，当前 '+r.score+' 分，距三星还差 '+Math.max(0,thresholds[2]-r.score)+' 分')
+    progress.setAttribute('data-reached',String(starsReached))
+    progress.querySelectorAll<HTMLElement>('[data-star-node]').forEach(node=>{
+      const n=Number(node.dataset.starNode)
+      node.classList.toggle('reached',n<=starsReached)
+      node.setAttribute('aria-label',n+' 星节点 '+thresholds[n-1]+' 分')
+    })
     byId('objective').textContent=r.level.goals.every(g=>typeof g.key==='number')?'收集目标':'关卡目标'
     byId('goals').innerHTML=r.level.goals.map((goal,i)=>target(goal.key,r.left[i],r)).join('')
     const full=r.energy===capacity
@@ -92,6 +110,15 @@ export class HUD{
     else if(!this.save.settings.help||r.turns>=3)info.textContent=r.level.name+' · '+windName[natural(r)]+'补位'+(r.level.wind.length>1?' · 下次'+windName[r.level.wind[(r.turns+1)%r.level.wind.length]]:'')
     else info.innerHTML=icon('idea')+'<span>'+r.level.tip+'</span>'
     if(duration)this.timer=window.setTimeout(()=>this.message(),duration)
+  }
+  praise(chain:number){
+    const text=chain>=4?'奇迹连消！':chain===3?'太赞了！':'好棒！'
+    const game=byId('game')
+    game.dataset.feedback='combo'
+    game.dataset.combo=String(chain)
+    clearTimeout(this.feedbackTimer)
+    this.feedbackTimer=window.setTimeout(()=>{if(this.save.run.status==='playing')this.draw()},1350)
+    this.message(text,1100)
   }
   warn(message:string){
     const el=byId('banner')

@@ -4,7 +4,7 @@ const eyeDef=lin('eye',['#2b1624','#291323','#54232c','#ab5030'])+rad('cheek',['
 const eye=(x,y,k=1)=>g('translate('+x+' '+y+') scale('+k+')',
  e(0,1,12.7,16,'#fff5c5','opacity=".68"')+
  e(0,0,12.2,15.5,u('eye'),outline)+e(0,-1,10.5,11,'#271628')+
- e(-4,-6,4.8,5,W)+c(4,5,2.45,W)+e(-1,11,4,1.5,'#ffb970','opacity=".64"'))
+ e(-4,-6,4.8,5,W)+e(-6,-8,2.1,2.2,W)+c(4,5,2.45,W)+e(-1,11,4,1.5,'#ffb970','opacity=".64"'))
 const cheeks=(x=45,y=134)=>both(e(x,y,25,15,u('cheek'))+rot(-18,x,y,e(x-4,y-1,4,2,'#ffdecd','opacity=".83"')))
 const mouth=(x=100,y=134,s=1)=>g('translate('+x+' '+y+') scale('+s+')',p('M-13 -2 Q0 2 13 -2 Q11 14 0 14 Q-11 14 -13 -2',ink,ink,3)+p('M-9 6 Q0 1 9 6 Q0 18 -9 6','#ff7681'))
 const nose=(y=126,col=ink)=>g('translate(100 '+y+')',p('M-8 -3 C-8 -8 8 -8 8 -3 C8 0 3 5 0 5 C-3 5 -8 0 -8 -3',col)+shine(-2,-4,3,1))
@@ -70,9 +70,11 @@ for(let i=0;i<6;i++){
     face=cheeks(40,132)+both(eye(62,103))+
       e(100,136,34,25,u('pink'),'stroke="#de4074" stroke-width="3"')+both(e(88,136,5,8,'#b32358'))+shine(93,118,10,3,-10)
   }
-  const body=ears+p(base,u('fur'),dark,3.3)+g('',
+  const contact=e(100,190,56,7,dark,'opacity=".22"')+e(100,184,47,6,W,'opacity=".16"')
+  const candyFinish=e(100,165,54,18,W,'opacity=".09"')+p('M28 151 Q100 188 172 151 Q151 183 100 187 Q49 183 28 151','none',lit,4,'opacity=".35"')+shine(62,62,14,6,-34,.58)+shine(124,48,6,3,-22,.5)
+  const body=contact+ears+p(base,u('fur'),dark,3.3)+g('',
       fore,'clip-path="url(#head)"')+p(base,'none',lit,2,'opacity=".33"')+
-    (i===3?'':spec(i===4?53:50,i===4?72:57))+top+face
+    (i===3?'':spec(i===4?53:50,i===4?72:57))+candyFinish+top+face
   await raster('pet'+i,200,200,defs(i),body,272)
 }
 const heroEars=both(rot(-22,57,63,

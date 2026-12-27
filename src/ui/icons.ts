@@ -8,7 +8,7 @@ const glyphs:Record<string,string>={
   prev:'<path d="M22 7L11 18l11 11" stroke-width="5"/>',
   next:'<path d="M14 7l11 11-11 11" stroke-width="5"/>',
   lock:'<rect x="7" y="15" width="22" height="17" rx="4" fill="currentColor"/><path d="M11 15V9a7 7 0 1 1 14 0v6"/>',
-  idea:'<path d="M14 26q0-4-4-8a10 10 0 1 1 16 0q-4 4-4 8Zm1 5h6M18 20v4" fill="#ffed72" stroke="#ffca40"/>',
+  idea:'<path d="M5 28Q3 7 30 5Q34 29 10 29Z" fill="#9be34d" stroke="#4d8f2b"/><path d="M5 32 24 13" stroke="#eaffb0" stroke-width="2.7"/><path d="m27 5 2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" fill="#fff4a3" stroke="#d88b2b" stroke-width="1.4"/>',
   down:'<path d="M18 5v24M7 19l11 11 11-11" stroke-width="5"/>',
   leaf:'<path d="M5 29Q1 8 31 5Q35 31 10 29Z" fill="#86c944" stroke="#499725"/><path d="M3 33l20-19" stroke="#499725"/>'
 }

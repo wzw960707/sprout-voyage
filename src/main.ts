@@ -135,7 +135,7 @@ async function perform(action:Action){
     commit()
     for(const frame of res.frames){
       if(frame.type==='clear'&&frame.depth>1)
-        hud.message('连锁第 '+frame.depth+' 波 / '+res.chain+' · +'+frame.points+' 分',900)
+        hud.praise(frame.depth)
       await board.animate(frame)
     }
     soundtrack.play(res.run.status==='won'?'win':res.run.status==='lost'?'lost':tool?'tool':'tap')
@@ -151,7 +151,7 @@ async function perform(action:Action){
     else if(save.run.status!=='playing')open('result')
     else if(expired())open('expired')
     else if(res?.remixed)toast('没有可行交换，已免费洗牌')
-    else if(res&&res.chain>=3)toast(res.chain+' 连锁！ +'+(res.run.score-previous.score)+' 分',1500)
+    else if(res&&res.chain>=3)toast((res.chain>=4?'奇迹连消！':res.chain===3?'太赞了！':'好棒！')+' +'+(res.run.score-previous.score)+' 分',1500)
   }
 }
 async function input(a:number,b?:number){

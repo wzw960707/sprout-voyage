@@ -37,6 +37,15 @@
           <section class="moves"><span>剩余步数</span><b id="steps"></b></section>
           <section class="targets"><span id="objective">收集目标</span><div id="goals"></div></section>
           <div class="score"><img src="/art/star.webp" alt=""/><span>得分</span><b id="score"></b></div>
+          <div class="star-progress" id="star-progress" role="img" aria-label="三星分数进度">
+            <div class="star-progress__head"><span>三星进度</span><em id="star-progress-label">0 / 3</em></div>
+            <div class="star-progress__rail"><i id="star-progress-fill"></i></div>
+            <div class="star-progress__nodes" aria-hidden="true">
+              <span data-star-node="1"><img src="/art/star.webp" alt=""/><small>1</small></span>
+              <span data-star-node="2"><img src="/art/star.webp" alt=""/><small>2</small></span>
+              <span data-star-node="3"><img src="/art/star.webp" alt=""/><small>3</small></span>
+            </div>
+          </div>
         </div>
       </section>
     </aside>
@@ -51,6 +60,7 @@
       <img class="sprig corner-b" src="/art/sprig.webp" alt=""/>
     </div>
     <div id="info" role="status" aria-live="polite"></div>
+    <div id="combo" aria-hidden="true"></div>
     <nav id="tools" aria-label="风向与道具"></nav>
     <nav id="menu" aria-label="冒险菜单"></nav>
     <div id="banner" hidden role="alert"></div>

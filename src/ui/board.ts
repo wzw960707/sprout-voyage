@@ -204,11 +204,11 @@ export class Playfield{
         const t=this.board[i]!
         this.fx.burst(i,t.color,w.hit.length>14?6:10)
         return fly(this.tiles.get(t.id)!.firstElementChild!,
-          [{scale:'1'},{scale:'1.18',offset:.35,opacity:1},{scale:'.12',opacity:0}],145*speed)
+          [{scale:'1',filter:'brightness(1)'},{scale:'1.18',offset:.35,opacity:1,filter:'brightness(1.35)'},{translate:'0 -12%',scale:'.12',opacity:0}],145*speed)
       })
       await Promise.all(jobs)
       this.paint(w.board,w.ground)
-      w.made.forEach(i=>{void fly(this.tiles.get(w.board[i]!.id)!.firstElementChild!,[{scale:'.75'},{scale:'1.2'},{scale:'1'}],235)})
+      w.made.forEach(i=>{void fly(this.tiles.get(w.board[i]!.id)!.firstElementChild!,[{translate:'0 12%',scale:'.75',opacity:.5},{translate:'0 -8%',scale:'1.2',opacity:1},{translate:'0 0',scale:'1'}],285,'cubic-bezier(.18,1.35,.4,1)')})
     }else if(w.type==='storm'){
       this.paint(w.board,w.ground)
       await wait(150)
@@ -230,6 +230,7 @@ export class Playfield{
       })
       await Promise.all(jobs)
     }
+    if(w.type==='clear'&&w.depth>1)this.fx.combo(w.depth)
     this.fx.fly(w)
   }
 }
