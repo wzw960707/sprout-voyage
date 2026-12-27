@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#4b9043"/>
+  <meta name="description" content="和芽芽踏上奇幻森林冒险，借风送信、唤醒花朵、挑战云王。原创萌宠三消游戏。"/>
+  <title>萌芽奇旅 · 森林消除冒险</title>
+  <link rel="icon" href="/art/pet3.webp"/>
+  <link rel="preload" as="image" href="/art/forest.webp"/>
+</head>
+<body>
+  <main id="game">
+    <div class="forest"></div><div class="sky"></div>
+    <div id="pollen" aria-hidden="true"></div>
+    <img class="logo" src="/art/logo.webp" alt="萌芽奇旅" draggable="false"/>
+    <header id="header"></header>
+    <aside class="left" aria-label="本关进度">
+      <button class="mascot" aria-label="向导芽芽与伙伴成长" data-act="friends"><img src="/art/bunny.webp" alt="芽芽" draggable="false"/><span class="hat"></span></button>
+      <section class="plaque wood">
+        <div class="paper">
+          <div class="ribbon">
+            <svg viewBox="0 0 300 72" preserveAspectRatio="none" aria-hidden="true">
+             <defs>
+              <linearGradient id="tails" x2="0" y2="1"><stop stop-color="#ff6453"/><stop offset="1" stop-color="#bc1625"/></linearGradient>
+              <linearGradient id="silk" x2="0" y2="1"><stop stop-color="#ffad73"/><stop offset=".11" stop-color="#ff6548"/><stop offset=".5" stop-color="#f63c32"/><stop offset=".86" stop-color="#de192b"/><stop offset="1" stop-color="#ad1023"/></linearGradient>
+             </defs>
+             <g stroke="#862b12" stroke-width="3" stroke-linejoin="round">
+               <path d="M56 19L4 22L15 45L3 69L65 65ZM244 19L296 22L285 45L297 69L235 65Z" fill="url(#tails)"/>
+               <path d="M32 54 L63 65L57 23ZM268 54L237 65L243 23Z" fill="#92162a"/>
+               <path d="M26 17Q26 10 35 10Q150 -5 265 10Q274 10 274 17L270 51Q270 58 262 57Q150 45 38 57Q30 58 30 51Z" fill="url(#silk)"/>
+             </g>
+             <path d="M32 17Q150 0 268 17M34 50Q150 38 266 50" stroke="#ffc17a" opacity=".8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 4" fill="none"/>
+            </svg>
+            <strong id="level"></strong>
+          </div>
+          <section class="moves"><span>剩余步数</span><b id="steps"></b></section>
+          <section class="targets"><span id="objective">收集目标</span><div id="goals"></div></section>
+          <div class="score"><img src="/art/star.webp" alt=""/><span>得分</span><b id="score"></b></div>
+        </div>
+      </section>
+    </aside>
+    <div id="playfield" class="wood">
+      <div class="felt">
+        <div id="board" role="grid" aria-label="萌宠棋盘，方向键移动，空格选择，回车交换" tabindex="0">
+          <div id="floor"></div><div id="tiles"></div><div id="terrain"></div>
+          <canvas id="fx" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <img class="sprig corner-a" src="/art/sprig.webp" alt=""/>
+      <img class="sprig corner-b" src="/art/sprig.webp" alt=""/>
+    </div>
+    <div id="info" role="status" aria-live="polite"></div>
+    <nav id="tools" aria-label="风向与道具"></nav>
+    <nav id="menu" aria-label="冒险菜单"></nav>
+    <div id="banner" hidden role="alert"></div>
+  </main>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

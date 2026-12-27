@@ -1,0 +1,27 @@
+{
+  "name": "sprout-voyage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "tsx --test tests/*.test.ts",
+    "balance": "tsx scripts/balance.ts",
+    "e2e": "node tests/play.mjs",
+    "art": "node scripts/art/creatures.mjs && node scripts/art/items.mjs && node scripts/art/forest.mjs",
+    "audit": "node --import tsx tests/browser.mjs",
+    "balance:visible": "tsx scripts/visible-balance.ts",
+    "audit:layout": "node tests/layout.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/nunito": "^5.2.0",
+    "@types/node": "^22.0.0",
+    "playwright-core": "^1.55.0",
+    "sharp": "^0.34.0",
+    "tsx": "^4.19.0",
+    "typescript": "~5.8.3",
+    "vite": "^6.4.6"
+  }
+}
